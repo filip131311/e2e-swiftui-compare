@@ -19,11 +19,11 @@ RAW = HERE / "raw"
 FFMPEG = "/opt/homebrew/bin/ffmpeg"
 
 LABELS = {
-    "argent": "Argent 0.39.0",
-    "e2e": "e2e.com 0.26.1",
-    "appium": "Appium 4.1.0",
-    "maestro": "Maestro 2.8.0",
-    "detox": "Detox 20.51.4",
+    "argent": "Argent",
+    "e2e": "e2e.com",
+    "appium": "Appium",
+    "maestro": "Maestro",
+    "detox": "Detox",
 }
 ORDER = ["argent", "e2e", "appium", "detox", "maestro"]
 FAIL_TEXT = {"detox": "APP CRASHED"}

@@ -5,6 +5,8 @@ Reads clips.json (written by prepare-clips.py): one entry per tool with the trim
 clip, its label, the wall-clock seconds of the tool's command and whether it passed.
 All clips start together; each stops when its tool finished and holds its last frame.
 A finished phone turns green / amber by finishing order; a failed run turns red.
+Playback speed doubles every time a tool finishes (1x, 2x, 4x, ...), with the current
+speed shown on screen; the timers always show real seconds.
 
 Usage: python3 make-comparison-video.py [-o out.mp4] [--duration N]
 """
@@ -27,7 +29,10 @@ SWM_NAVY_DEEP = (0x0A, 0x11, 0x33)
 SWM_BLUE = (0x38, 0xAC, 0xDD)
 
 WHITE = (0xFF, 0xFF, 0xFF)
-RANK_COLOURS = [(0x2E, 0xCC, 0x71), (0x9B, 0xD6, 0x4A), (0xF0, 0xC2, 0x2E), (0xF0, 0x8A, 0x2E)]
+RANK_COLOURS = [(0x2E, 0xCC, 0x71), (0x9B, 0xD6, 0x4A), (0xF0, 0xC2, 0x2E), (0xF0, 0x8A, 0x2E), (0xE0, 0x6A, 0x3A)]
+SOFT = (0xB9, 0xC6, 0xEA)
+SPEED = (0xFF, 0xD2, 0x3F)
+ORDINALS = ["1st", "2nd", "3rd", "4th", "5th"]
 FAILED = (0xE3, 0x45, 0x3B)
 
 # --- canvas / layout -----------------------------------------------------------
@@ -35,14 +40,20 @@ CANVAS_W, CANVAS_H = 1920, 1080
 PHONE_H = 660
 PHONE_W = 304  # 1206:2622 device aspect, rounded to an even number
 GAP = 60
-PHONE_Y = 215
-TIMER_Y = 110
+PHONE_Y = 222
+NAME_Y = 150
+NAME_SIZE = 44
+TIMER_Y = 912
 TIMER_SIZE = 54
-NAME_Y = 925
-NAME_SIZE = 34
-TITLE = "Same e2e test, five tools  -  Ice Cubes (SwiftUI), iPhone 17 simulator"
-TITLE_Y = 34
-TITLE_SIZE = 34
+RANK_Y = 980
+RANK_SIZE = 30
+TITLE = "Which e2e testing framework is fastest?"
+TITLE_Y = 26
+TITLE_SIZE = 50
+SUBTITLE = "One user flow in a real Mastodon iOS app, scripted in each framework"
+SUBTITLE_Y = 92
+SUBTITLE_SIZE = 27
+SPEED_SIZE = 46
 
 BEZEL_GAP = 5
 STROKE = 7
@@ -50,7 +61,7 @@ RADIUS_SCREEN = 34
 PAD = 22
 
 FPS = 30
-TAIL = 2.0
+TAIL = 3.0
 
 CLIPS = json.loads((HERE / "clips.json").read_text())
 _rank = 0
@@ -58,10 +69,12 @@ for _c in sorted(CLIPS, key=lambda c: c["dur"]):
     if _c["passed"]:
         _c["done"] = RANK_COLOURS[min(_rank, len(RANK_COLOURS) - 1)]
         _c["final"] = f"{_c['dur']:.1f}s"
+        _c["rank"] = ORDINALS[min(_rank, len(ORDINALS) - 1)]
         _rank += 1
     else:
         _c["done"] = FAILED
         _c["final"] = _c.get("fail_text", "FAILED")
+        _c["rank"] = ""
 
 ROW_W = len(CLIPS) * PHONE_W + (len(CLIPS) - 1) * GAP
 ROW_X = (CANVAS_W - ROW_W) // 2
@@ -207,12 +220,45 @@ def build_filter(total: float) -> str:
                 f"drawtext=fontfile={FONT}:fontsize={NAME_SIZE}:fontcolor={hexs(colour)}:"
                 f"x={cx}-text_w/2:y={NAME_Y}:text='{esc(c['label'])}':enable='{esc(cond)}'"
             )
+        if c["rank"]:
+            draw.append(
+                f"drawtext=fontfile={FONT}:fontsize={RANK_SIZE}:fontcolor={hexs(c['done'])}:"
+                f"x={cx}-text_w/2:y={RANK_Y}:text='{esc(c['rank'])}':enable='{esc(f'gte(t,{d:.3f})')}'"
+            )
 
     draw.append(
         f"drawtext=fontfile={FONT}:fontsize={TITLE_SIZE}:fontcolor={hexs(WHITE)}:"
         f"x=(w-text_w)/2:y={TITLE_Y}:text='{esc(TITLE)}'"
     )
-    parts.append(f"[{last}]" + ",".join(draw) + "[out]")
+    draw.append(
+        f"drawtext=fontfile={FONT}:fontsize={SUBTITLE_SIZE}:fontcolor={hexs(SOFT)}:"
+        f"x=(w-text_w)/2:y={SUBTITLE_Y}:text='{esc(SUBTITLE)}'"
+    )
+    parts.append(f"[{last}]" + ",".join(draw) + "[real]")
+
+    # Speed ramp: real time is cut at every finish, each later stretch plays twice as fast.
+    cuts = [0.0] + sorted(c["dur"] for c in CLIPS) + [total]
+    segs = []  # (real start, real end, speed)
+    for k in range(len(cuts) - 1):
+        speed = 2 ** k if k < len(cuts) - 2 else 1  # the closing hold on the results is real time
+        if cuts[k + 1] > cuts[k]:
+            segs.append((cuts[k], cuts[k + 1], speed))
+    parts.append(f"[real]split={len(segs)}" + "".join(f"[s{k}]" for k in range(len(segs))))
+    for k, (a, b, speed) in enumerate(segs):
+        parts.append(f"[s{k}]trim=start={a:.3f}:end={b:.3f},setpts=(PTS-STARTPTS)/{speed},fps={FPS}[q{k}]")
+    parts.append("".join(f"[q{k}]" for k in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[fast]")
+    badges, out_t = [], 0.0
+    for a, b, speed in segs:
+        length = (b - a) / speed
+        if speed > 1:
+            badges.append(
+                f"drawtext=fontfile={FONT}:fontsize={SPEED_SIZE}:fontcolor={hexs(SPEED)}:"
+                f"x=w-text_w-70:y=34:text='{esc(f'>> {speed}x speed')}':"
+                f"enable='{esc(f'between(t,{out_t:.3f},{out_t + length:.3f})')}'"
+            )
+        out_t += length
+    parts.append("[fast]" + ",".join(badges or ["null"]) + "[out]")
+    build_filter.out_duration = out_t
     return ";".join(parts)
 
 
@@ -233,10 +279,10 @@ def main() -> int:
         cmd += ["-loop", "1", "-i", str(ASSETS / f"frame{i}_running.png")]
         cmd += ["-loop", "1", "-i", str(ASSETS / f"frame{i}_done.png")]
     cmd += ["-filter_complex", build_filter(total), "-map", "[out]"]
-    cmd += ["-t", str(args.duration or total), "-r", str(FPS)]
+    cmd += ["-t", str(args.duration or build_filter.out_duration), "-r", str(FPS)]
     cmd += ["-c:v", "h264_videotoolbox", "-b:v", "14M", "-pix_fmt", "yuv420p", "-movflags", "+faststart", args.out]
 
-    print(f"canvas {CANVAS_W}x{CANVAS_H}, total {total:.2f}s -> {args.out}")
+    print(f"canvas {CANVAS_W}x{CANVAS_H}, {total:.1f}s real -> {build_filter.out_duration:.1f}s video -> {args.out}")
     return subprocess.call(cmd)
 
 
