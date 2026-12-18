@@ -50,8 +50,10 @@ Two things to know before posting:
   recording day the top posts included profanity and politics. `prepare-clips.py` blurs the
   timeline for the 1–9 seconds it is on screen in each clip (`FEED_ON_SCREEN`); nothing else
   is altered. The untouched recordings are in `recordings/raw/`.
-- In the e2e.com clip the phone ends on the home screen. That is real: its runner closes
-  the app when the test ends and spends about 2s finalizing, which is inside its time.
+- In the e2e.com clip the last 3 seconds are a held frame. Its test finishes at about 26s;
+  the runner then ends its device session, which sends the phone to the home screen, and
+  exits at 29.0s. The clip keeps showing the app's last frame for that stretch
+  (`HOLD_FROM` in `prepare-clips.py`). The timer is the full command time.
 
 ## The test
 

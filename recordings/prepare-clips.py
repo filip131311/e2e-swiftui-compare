@@ -23,10 +23,12 @@ LABELS = {
     "e2e": "e2e.com 0.26.1",
     "appium": "Appium 4.1.0",
     "maestro": "Maestro 2.8.0",
-    "detox": "Detox 20.51.4 (patched)",
+    "detox": "Detox 20.51.4",
 }
 ORDER = ["argent", "e2e", "appium", "detox", "maestro"]
 FAIL_TEXT = {"detox": "APP CRASHED"}
+# Clip time at which the tool's own teardown leaves the app (test already finished).
+HOLD_FROM = {"e2e": 26.0}
 # Seconds (clip time) during which the Trending timeline is visible in the current raw
 # recordings. Measured per recording; update or empty this after re-recording.
 FEED_ON_SCREEN = {
@@ -54,6 +56,11 @@ for tool in ORDER:
         a, b = FEED_ON_SCREEN[tool]
         vf += (f",split[base][feed];[feed]crop=1206:2110:0:330,boxblur=28:3[blur];"
                f"[base][blur]overlay=0:330:enable='between(t,{a - 0.7:.2f},{b + 0.2:.2f})'")
+    if tool in HOLD_FROM:
+        # the runner sends the phone to the home screen while it shuts down: keep showing the
+        # app's last frame until the command exits
+        hold = HOLD_FROM[tool]
+        vf += f",trim=end={hold:.2f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={secs + 0.6 - hold:.2f}"
     subprocess.check_call(
         [FFMPEG, "-y", "-v", "error", "-i", str(raw), "-filter_complex", vf, "-c:v", "libx264", "-preset", "slow",
          "-crf", "18", "-pix_fmt", "yuv420p", "-an", str(out)]
