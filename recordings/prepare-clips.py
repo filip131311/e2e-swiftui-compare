@@ -27,6 +27,15 @@ LABELS = {
 }
 ORDER = ["argent", "e2e", "appium", "detox", "maestro"]
 FAIL_TEXT = {"detox": "APP CRASHED"}
+# Seconds (clip time) during which the Trending timeline is visible in the current raw
+# recordings. Measured per recording; update or empty this after re-recording.
+FEED_ON_SCREEN = {
+    "argent": (11.4, 13.15),
+    "e2e": (16.6, 17.95),
+    "appium": (13.8, 16.2),
+    "detox": (14.4, 16.7),
+    "maestro": (22.4, 31.1),
+}
 
 clips = []
 for tool in ORDER:
@@ -40,8 +49,13 @@ for tool in ORDER:
     raw = RAW / f"{tool}.mov"
     # simctl records at a variable frame rate: resample first, then trim on real timestamps
     vf = f"fps=30,trim=start={start:.3f}:duration={secs + 0.6:.3f},setpts=PTS-STARTPTS,scale=1206:2622"
+    if tool in FEED_ON_SCREEN:
+        # blur the live Trending timeline (third-party posts) while it is on screen
+        a, b = FEED_ON_SCREEN[tool]
+        vf += (f",split[base][feed];[feed]crop=1206:2110:0:330,boxblur=28:3[blur];"
+               f"[base][blur]overlay=0:330:enable='between(t,{a - 0.7:.2f},{b + 0.2:.2f})'")
     subprocess.check_call(
-        [FFMPEG, "-y", "-v", "error", "-i", str(raw), "-vf", vf, "-c:v", "libx264", "-preset", "slow",
+        [FFMPEG, "-y", "-v", "error", "-i", str(raw), "-filter_complex", vf, "-c:v", "libx264", "-preset", "slow",
          "-crf", "18", "-pix_fmt", "yuv420p", "-an", str(out)]
     )
     clip = {"file": out.name, "label": LABELS[tool], "dur": secs, "passed": passed}

@@ -30,7 +30,7 @@ Machine: Apple M4 Pro, macOS 26.7.3, Xcode 27.3, iPhone 17 simulator on iOS 26.5
 
 ## Recordings
 
-The videos are kept out of the git repository (size, and see the note on feed content below).
+The videos are kept out of the git repository because of their size.
 Locally they are in `recordings/`; the scripts that produce them are in the repository:
 
 | File | What |
@@ -46,10 +46,10 @@ table above for numbers and use the video for the picture.
 
 Two things to know before posting:
 
-- **The Trending timeline is live data from mastodon.social.** The recordings show
-  whatever was trending on 2026-12-18, which includes a post with profanity and a
-  political post. They are on screen for the first few seconds of each clip. Re-record
-  (`./run.sh <tool> --record`) or blur that region if that is a problem.
+- **The Trending timeline is blurred.** It is live data from mastodon.social, and on the
+  recording day the top posts included profanity and politics. `prepare-clips.py` blurs the
+  timeline for the 1–9 seconds it is on screen in each clip (`FEED_ON_SCREEN`); nothing else
+  is altered. The untouched recordings are in `recordings/raw/`.
 - In the e2e.com clip the phone ends on the home screen. That is real: its runner closes
   the app when the test ends and spends about 2s finalizing, which is inside its time.
 
