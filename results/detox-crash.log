@@ -1,0 +1,85 @@
+13:27:04.901 detox[49493] B jest --config e2e/jest.config.js
+13:27:06.209 detox[49494] i icecubes-theme.test.js is assigned to 1E273101-2926-4A76-88D0-544C7EA5C2FD (undefined)
+13:27:06.210 detox[49494] i Ice Cubes display settings: changes the theme from a fresh install
+13:27:12.691 detox[49494] i com.example.IceCubesApp launched. To watch simulator logs, run:
+        /usr/bin/xcrun simctl spawn 1E273101-2926-4A76-88D0-544C7EA5C2FD log stream --level debug --style compact --predicate 'process == "Ice Cubes"'
+13:27:21.035 detox[49494] i Ice Cubes display settings: changes the theme from a fresh install [FAIL]
+
+FAIL e2e/icecubes-theme.test.js (15.783 s)
+  Ice Cubes display settings
+    ✕ changes the theme from a fresh install (14823 ms)
+
+  ● Ice Cubes display settings › changes the theme from a fresh install
+
+    The pending request #5 ("invoke") has been rejected due to the following error:
+
+    The app has crashed, see the details below:
+
+    NSInvalidArgumentException
+    -[NSNull __detox_sync_untrackAnimation]: unrecognized selector sent to instance 0x1e6e94048
+    (
+    	0   CoreFoundation                      0x00000001804c3de0 __exceptionPreprocess + 160
+    	1   libobjc.A.dylib                     0x0000000180063438 objc_exception_throw + 72
+    	2   CoreFoundation                      0x00000001804d95e4 +[NSObject(NSObject) instanceMethodSignatureForSelector:] + 0
+    	3   CoreFoundation                      0x00000001804c8050 ___forwarding___ + 1196
+    	4   CoreFoundation                      0x00000001804ca4dc _CF_forwarding_prep_0 + 92
+    	5   DetoxSync                           0x00000001056d1794 -[_DTXCAAnimationDelegateHelper __detox_sync_animationDidStop:finished:] + 76
+    	6   UIKitCore                           0x00000001857ffb64 __63-[UIViewPropertyAnimator finalizeStoppedAnimationWithPosition:]_block_invoke_4 + 284
+    	7   UIKitCore                           0x00000001857ff9a8 -[UIViewPropertyAnimator finalizeStoppedAnimationWithPosition:] + 668
+    	8   UIKitCore                           0x00000001857fb7b8 -[UIViewPropertyAnimator _runCompletions:finished:] + 28
+    	9   AVKit                               0x0000000199e9b60c -[AVMobileGlassControlsViewController _animateSliderToTintState:duration:completionHandler:] + 108
+    	10  AVKit                               0x0000000199e9c16c __56-[AVMobileGlassControlsViewController _observationSetup]_block_invoke_11 + 32
+    	11  AVKit                               0x0000000199e38e84 __70-[AVObservationController startObserving:keyPaths:observationHandler:]_block_invoke + 52
+    	12  AVKit                               0x0000000199e38f70 __105-[AVObservationController startObserving:keyPaths:includeInitialValue:includeChanges:observationHandler:]_block_invoke + 192
+    	13  AVKit                               0x0000000199e39978 -[AVProxyKVOObserver _handleValueChangeForKeyPath:ofObject:oldValue:newValue:context:] + 132
+    	14  AVKit                               0x0000000199e398ac -[AVProxyKVOObserver observeValueForKeyPath:ofObject:change:context:] + 192
+    	15  Foundation                          0x00000001810b5a48 -[NSKeyValueObservance observeValueForKeyPath:ofObject:change:context:] + 400
+    	16  Foundation                          0x00000001810beb7c NSKeyValueNotifyObserver + 248
+    	17  Foundation                          0x00000001810c1ad4 NSKeyValueDidChange + 380
+    	18  Foundation                          0x00000001810be0e8 NSKeyValueDidChangeWithPerThreadPendingNotifications + 144
+    	19  Foundation                          0x00000001810b599c -[NSKeyValueObservance observeValueForKeyPath:ofObject:change:context:] + 228
+    	20  Foundation                          0x00000001810b5a48 -[NSKeyValueObservance observeValueForKeyPath:ofObject:change:context:] + 400
+    	21  Foundation                          0x00000001810beb7c NSKeyValueNotifyObserver + 248
+    	22  Foundation                          0x00000001810c1ad4 NSKeyValueDidChange + 380
+    	23  Foundation                          0x00000001810be0e8 NSKeyValueDidChangeWithPerThreadPendingNotifications + 144
+    	24  AVFCore                             0x00000001d57604b0 -[AVPlayerItem didChangeValueForKey:] + 52
+    	25  AVFCore                             0x00000001d577c204 -[AVPlayerItem _updateCanPlayAndCanStepPropertiesWhenReadyToPlayWithNotificationPayload:updateStatusToReadyToPlay:] + 632
+    	26  AVFCore                             0x00000001d5786464 __avplayeritem_fpItemNotificationCallback_block_invoke + 1560
+    	27  DetoxSync                           0x00000001056cc79c ____detox_sync_dispatch_wrapper_block_invoke + 44
+    	28  libdispatch.dylib                   0x00000001801866a0 _dispatch_call_block_and_release + 24
+    	29  libdispatch.dylib                   0x00000001801a0e98 _dispatch_client_callout + 12
+    	30  libdispatch.dylib                   0x00000001801bd748 _dispatch_main_queue_drain.cold.8 + 24
+    	31  libdispatch.dylib                   0x0000000180195d34 _dispatch_main_queue_drain + 1172
+    	32  libdispatch.dylib                   0x0000000180195890 _dispatch_main_queue_callback_4CF + 40
+    	33  CoreFoundation                      0x0000000180422a94 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ + 12
+    	34  CoreFoundation                      0x0000000180421c6c __CFRunLoopRun + 1884
+    	35  CoreFoundation                      0x000000018041c904 _CFRunLoopRunSpecificWithOptions + 496
+    	36  GraphicsServices                    0x00000001933599c0 GSEventRunModal + 116
+    	37  UIKitCore                           0x00000001864a54cc -[UIApplication _run] + 776
+    	38  UIKitCore                           0x0000000186b9f910 UIApplicationMain + 120
+    	39  SwiftUI                             0x00000001d2ecdfa4 closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never + 164
+    	40  SwiftUI                             0x00000001d2ecdd18 SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never + 180
+    	41  SwiftUI                             0x00000001d2c5f094 static (extension in SwiftUI):SwiftUI.App.main() -> () + 148
+    	42  Ice Cubes.debug.dylib               0x000000010a660114 static Ice_Cubes.IceCubesApp.$main() -> () + 40
+    	43  Ice Cubes.debug.dylib               0x000000010a66207c __debug_main_executable_dylib_entry_point + 12
+    	44  dyld                                0x0000000104a070e4 start_sim + 20
+    	45  ???                                 0x0000000104cc44e4 0x0 + 4375463140
+    )
+
+       9 |     await element(by.type('UITextField')).typeText('mastodon.social');
+      10 |     await waitFor(element(by.label('Sign in'))).toBeVisible().withTimeout(15000);
+    > 11 |     await expect(element(by.label('Instance info'))).toBeVisible();
+         |                                                      ^
+      12 |
+      13 |     // Close the sheet. Expect the Trending timeline.
+      14 |     await element(by.label('Cancel')).tap();
+
+      at Object.toBeVisible (e2e/icecubes-theme.test.js:11:54)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        15.835 s
+Ran all test suites.
+13:27:21.163 detox[49493] E Command failed with exit code = 1:
+jest --config e2e/jest.config.js

@@ -1,0 +1,14 @@
+# the app under test is cloned and built locally (see README)
+app/
+build/
+build.log
+node_modules/
+.argent-home/
+# run artifacts
+results/logs/
+recordings/raw/
+recordings/*.mp4
+*.log
+!results/detox-crash.log
+e2e-com/.e2e/
+.DS_Store

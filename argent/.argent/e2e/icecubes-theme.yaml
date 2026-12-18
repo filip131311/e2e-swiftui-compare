@@ -1,0 +1,46 @@
+version: 3
+requires:
+  platform: ios
+steps:
+  - echo: Fresh install of Ice Cubes. Launch and expect the iOS notification prompt
+  - launch: com.example.IceCubesApp
+  - await: { visible: { text: { equals: Don’t Allow } } }
+  - tap: { text: { equals: Don’t Allow } }
+  - await: { hidden: { text: { equals: Don’t Allow } } }
+  - await: { visible: { text: { equals: Suggestions } } }
+
+  - echo: Add Account sheet is up. Type an instance and wait for the server lookup
+  - type: { into: { role: AXTextField, text: Instance URL }, text: mastodon.social, submit: false }
+  - await: { visible: { text: { equals: Sign in } }, timeout: 15000 }
+  - assert: { visible: { text: { equals: Instance info } } }
+
+  - echo: Close the sheet. Expect the Trending timeline
+  - tap: { text: { equals: Cancel } }
+  - await: { hidden: { text: { equals: Instance info } } }
+  - assert: { visible: { text: { equals: Trending } } }
+
+  - echo: Open Settings, then Display Settings
+  - tap: { role: AXButton, text: { equals: Settings } }
+  - await: { visible: { text: { equals: "App Version: 2.1.7" } } }
+  - tap: { text: { equals: Display Settings } }
+  - await: { visible: { text: { equals: Match System } } }
+
+  - echo: Turn off Match System, then pick the Ice Cube Neon - Dark theme
+  - assert: { visible: { text: { equals: Match System }, checked: true } }
+  - tap: { role: AXSwitch, within: { role: AXSwitch, text: { equals: Match System } } }
+  - await: { visible: { text: { equals: Match System }, checked: false } }
+  - tap: { text: { equals: "Theme, Ice Cube - Light" } }
+  - await: { visible: { text: { equals: Theme Selector } } }
+  - tap: { text: { equals: Ice Cube Neon - Dark } }
+  - tap: { role: AXButton, text: { equals: Display Settings } }
+  - await: { visible: { text: { equals: "Theme, Ice Cube Neon - Dark" } } }
+
+  - echo: Scroll down and turn on Show Pending Button at Bottom
+  - scroll-to: { target: { text: { equals: Show Pending Button at Bottom } } }
+  - assert: { visible: { text: { equals: Show Pending Button at Bottom }, checked: false } }
+  - tap: { role: AXSwitch, within: { role: AXSwitch, text: { equals: Show Pending Button at Bottom } } }
+  - await: { visible: { text: { equals: Show Pending Button at Bottom }, checked: true } }
+
+  - echo: Back to Settings
+  - tap: { id: BackButton }
+  - await: { visible: { text: { equals: "App Version: 2.1.7" } } }

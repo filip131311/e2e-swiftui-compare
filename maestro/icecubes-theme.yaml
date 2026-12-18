@@ -1,0 +1,73 @@
+appId: com.example.IceCubesApp
+---
+# Fresh install of Ice Cubes. Launch and dismiss the iOS notification prompt.
+# Maestro's iOS driver answers the permission prompt itself, per `permissions`.
+- launchApp:
+    permissions:
+      notifications: deny
+- extendedWaitUntil:
+    visible: "Suggestions"
+    timeout: 15000
+
+# Add Account sheet: type an instance and wait for the server lookup.
+- tapOn: "Instance URL"
+- inputText: "mastodon.social"
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 15000
+- assertVisible: "Instance info"
+
+# Close the sheet. Expect the Trending timeline.
+- tapOn: "Cancel"
+- assertNotVisible: "Instance info"
+- assertVisible: "Trending"
+
+# Settings -> Display Settings.
+- tapOn: "Settings"
+- assertVisible: "App Version: 2.1.7"
+- tapOn: "Display Settings"
+- assertVisible: "Match System"
+
+# A SwiftUI Toggle shows up as a row, a label with the same text, and an unnamed
+# inner switch whose text is its value. Tapping the row or label does nothing, so
+# tap the inner switch; the label never reads checked, so "off" is asserted as
+# "nothing with this text is checked".
+# Turn off Match System, then pick the Ice Cube Neon - Dark theme.
+- assertVisible:
+    text: "Match System"
+    checked: true
+- tapOn:
+    text: "[01]"
+    rightOf: "Match System"
+- assertNotVisible:
+    text: "Match System"
+    checked: true
+- tapOn: "Theme, Ice Cube - Light"
+- assertVisible: "Theme Selector"
+- tapOn: "Ice Cube Neon - Dark"
+- tapOn: "Display Settings"
+- assertVisible: "Theme, Ice Cube Neon - Dark"
+
+# Scroll down and turn on Show Pending Button at Bottom.
+- scrollUntilVisible:
+    element: "Show Pending Button at Bottom"
+    direction: DOWN
+- waitForAnimationToEnd
+- assertNotVisible:
+    text: "Show Pending Button at Bottom"
+    checked: true
+- tapOn:
+    text: "[01]"
+    rightOf: "Show Pending Button at Bottom"
+    # rows scrolled under the pinned preview card are still in the hierarchy,
+    # so pin the match between the neighbouring rows
+    below: "Show Translate Button"
+    above: "Show Pending Button on the Left"
+- assertVisible:
+    text: "Show Pending Button at Bottom"
+    checked: true
+
+# Back to Settings.
+- tapOn:
+    id: "BackButton"
+- assertVisible: "App Version: 2.1.7"

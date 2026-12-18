@@ -1,0 +1,27 @@
+--- a/DetoxSync/DetoxSync/DetoxSync/Spies/CAAnimation+DTXSpy.m
++++ b/DetoxSync/DetoxSync/DetoxSync/Spies/CAAnimation+DTXSpy.m
+@@ -18,14 +18,20 @@
+ 
+ - (void)__detox_sync_animationDidStart:(CAAnimation *)anim
+ {
+-	[anim __detox_sync_trackAnimation];
++	if([anim isKindOfClass:CAAnimation.class])
++	{
++		[anim __detox_sync_trackAnimation];
++	}
+ 	
+ 	[self __detox_sync_animationDidStart:anim];
+ }
+ 
+ - (void)__detox_sync_animationDidStop:(CAAnimation *)anim finished:(BOOL)flag
+ {
+ 	[self __detox_sync_animationDidStop:anim finished:flag];
+ 	
+-	[anim __detox_sync_untrackAnimation];
++	if([anim isKindOfClass:CAAnimation.class])
++	{
++		[anim __detox_sync_untrackAnimation];
++	}
+ }
+ 
+ @end

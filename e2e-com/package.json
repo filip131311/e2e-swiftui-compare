@@ -1,0 +1,19 @@
+{
+  "name": "e2e-com",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@e2e-dev/mobile": "^0.13.1",
+    "@types/node": "^26.6.12",
+    "e2e": "^0.26.1",
+    "typescript": "^7.1.2"
+  }
+}

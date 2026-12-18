@@ -1,0 +1,5 @@
+2026-12-18T13:51:50,argent,pass,23.4,results/logs/argent-135120.log
+2026-12-18T13:52:26,e2e,pass,29.0,results/logs/e2e-135150.log
+2026-12-18T13:53:08,appium,pass,34.7,results/logs/appium-135226.log
+2026-12-18T13:54:17,maestro,pass,62.6,results/logs/maestro-135308.log
+2026-12-18T14:36:40,detox,pass,41.3,results/logs/detox-143552.log

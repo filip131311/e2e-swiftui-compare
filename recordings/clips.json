@@ -1,0 +1,32 @@
+[
+  {
+    "file": "argent.mp4",
+    "label": "Argent 0.39.0",
+    "dur": 23.4,
+    "passed": true
+  },
+  {
+    "file": "e2e.mp4",
+    "label": "e2e.com 0.26.1",
+    "dur": 29.0,
+    "passed": true
+  },
+  {
+    "file": "appium.mp4",
+    "label": "Appium 4.1.0",
+    "dur": 34.7,
+    "passed": true
+  },
+  {
+    "file": "detox.mp4",
+    "label": "Detox 20.51.4 (patched)",
+    "dur": 41.3,
+    "passed": true
+  },
+  {
+    "file": "maestro.mp4",
+    "label": "Maestro 2.8.0",
+    "dur": 62.6,
+    "passed": true
+  }
+]
