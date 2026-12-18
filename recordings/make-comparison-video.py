@@ -5,8 +5,8 @@ Reads clips.json (written by prepare-clips.py): one entry per tool with the trim
 clip, its label, the wall-clock seconds of the tool's command and whether it passed.
 All clips start together; each stops when its tool finished and holds its last frame.
 A finished phone turns green / amber by finishing order; a failed run turns red.
-Playback speed doubles every time a tool finishes (1x, 2x, 4x, ...), with the current
-speed shown on screen; the timers always show real seconds.
+Playback starts at 2x and gets faster every time a tool finishes (SPEEDS), with the
+current speed shown on screen; the timers always show real seconds.
 
 Usage: python3 make-comparison-video.py [-o out.mp4] [--duration N]
 """
@@ -54,6 +54,8 @@ SUBTITLE = "One user flow in a real Mastodon iOS app, scripted in each framework
 SUBTITLE_Y = 92
 SUBTITLE_SIZE = 27
 SPEED_SIZE = 46
+# Playback speed until the 1st, 2nd, ... tool has finished.
+SPEEDS = [2, 3, 4, 6, 16]
 
 BEZEL_GAP = 5
 STROKE = 7
@@ -240,7 +242,7 @@ def build_filter(total: float) -> str:
     cuts = [0.0] + sorted(c["dur"] for c in CLIPS) + [total]
     segs = []  # (real start, real end, speed)
     for k in range(len(cuts) - 1):
-        speed = 2 ** k if k < len(cuts) - 2 else 1  # the closing hold on the results is real time
+        speed = SPEEDS[min(k, len(SPEEDS) - 1)] if k < len(cuts) - 2 else 1  # the closing hold is real time
         if cuts[k + 1] > cuts[k]:
             segs.append((cuts[k], cuts[k + 1], speed))
     parts.append(f"[real]split={len(segs)}" + "".join(f"[s{k}]" for k in range(len(segs))))

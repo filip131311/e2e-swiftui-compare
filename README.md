@@ -35,7 +35,7 @@ Locally they are in `recordings/`; the scripts that produce them are in the repo
 
 | File | What |
 | --- | --- |
-| `comparison.mp4` | 1920x1080 side-by-side of all five, with live timers. 33s: playback speed doubles each time a tool finishes (shown on screen), and the timers keep showing real seconds. |
+| `comparison.mp4` | 1920x1080 side-by-side of all five, with live timers. 21s: playback starts at 2x and speeds up each time a tool finishes (the speed is shown on screen), and the timers keep showing real seconds. |
 | `comparison-social.mp4` | The same video at a smaller file size. |
 | `argent.mp4`, `e2e.mp4`, `appium.mp4`, `maestro.mp4`, `detox.mp4` | One full-resolution clip per tool (1206x2622), cut to exactly the tool's timed window. |
 | `raw/*.mov` | Untrimmed simulator recordings. |
